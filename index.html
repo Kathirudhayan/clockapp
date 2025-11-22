@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Clock</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #1a252f;
+            --success: #2ecc71;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a3a, #2c3e50);
+            color: var(--light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: var(--transition);
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            text-align: center;
+        }
+        
+        header {
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(to right, #3498db, #2ecc71);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+        
+        .clock-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .time-display {
+            font-size: 5.5rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
+            font-family: 'Courier New', monospace;
+        }
+        
+        .date-display {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        
+        .day-display {
+            font-size: 1.4rem;
+            opacity: 0.8;
+            margin-bottom: 30px;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+        
+        .btn.active {
+            background: var(--secondary);
+        }
+        
+        .format-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .toggle-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .toggle-btn.active {
+            background: var(--secondary);
+        }
+        
+        .theme-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .theme-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .theme-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .theme-btn.active {
+            border-color: white;
+            box-shadow: 0 0 10px white;
+        }
+        
+        .theme-blue {
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+        }
+        
+        .theme-green {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+        
+        .theme-purple {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+        }
+        
+        .theme-red {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+        
+        .theme-dark {
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+        }
+        
+        .seconds-display {
+            font-size: 1.2rem;
+            margin-top: 10px;
+            opacity: 0.8;
+        }
+        
+        .timezone-selector {
+            margin-top: 20px;
+        }
+        
+        select {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+        
+        select option {
+            background: var(--dark);
+            color: white;
+        }
+        
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+        
+        .pulse {
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .time-display {
+                font-size: 4rem;
+            }
+            
+            .date-display {
+                font-size: 1.5rem;
+            }
+            
+            .controls {
+                gap: 10px;
+            }
+            
+            .btn {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .time-display {
+                font-size: 3rem;
+            }
+            
+            .date-display {
+                font-size: 1.2rem;
+            }
+            
+            .day-display {
+                font-size: 1.1rem;
+            }
+            
+            .clock-container {
+                padding: 30px 20px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 80%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="far fa-clock"></i> Digital Clock</h1>
+            <p class="subtitle">Elegant, customizable, and always accurate</p>
+        </header>
+        
+        <div class="clock-container">
+            <div class="time-display" id="time">00:00:00</div>
+            <div class="date-display" id="date">January 1, 2023</div>
+            <div class="day-display" id="day">Sunday</div>
+            <div class="seconds-display" id="seconds">Seconds: 00</div>
+        </div>
+        
+        <div class="format-toggle">
+            <button class="toggle-btn active" id="format-24">24-Hour Format</button>
+            <button class="toggle-btn" id="format-12">12-Hour Format</button>
+        </div>
+        
+        <div class="controls">
+            <button class="btn" id="toggle-seconds">
+                <i class="fas fa-stopwatch"></i> Toggle Seconds
+            </button>
+            <button class="btn" id="toggle-pulse">
+                <i class="fas fa-heartbeat"></i> Pulse Effect
+            </button>
+            <button class="btn" id="toggle-blur">
+                <i class="fas fa-tint"></i> Glass Effect
+            </button>
+        </div>
+        
+        <div class="timezone-selector">
+            <select id="timezone">
+                <option value="local">Local Time</option>
+                <option value="UTC">UTC</option>
+                <option value="America/New_York">New York</option>
+                <option value="Europe/London">London</option>
+                <option value="Asia/Tokyo">Tokyo</option>
+                <option value="Australia/Sydney">Sydney</option>
+            </select>
+        </div>
+        
+        <div class="theme-selector">
+            <div class="theme-btn theme-blue active" data-theme="blue"></div>
+            <div class="theme-btn theme-green" data-theme="green"></div>
+            <div class="theme-btn theme-purple" data-theme="purple"></div>
+            <div class="theme-btn theme-red" data-theme="red"></div>
+            <div class="theme-btn theme-dark" data-theme="dark"></div>
+        </div>
+        
+        <footer>
+            <p>Dnyx Digital Clock &copy; 2023 | Built with HTML, CSS & JavaScript</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const timeElement = document.getElementById('time');
+        const dateElement = document.getElementById('date');
+        const dayElement = document.getElementById('day');
+        const secondsElement = document.getElementById('seconds');
+        const format24Btn = document.getElementById('format-24');
+        const format12Btn = document.getElementById('format-12');
+        const toggleSecondsBtn = document.getElementById('toggle-seconds');
+        const togglePulseBtn = document.getElementById('toggle-pulse');
+        const toggleBlurBtn = document.getElementById('toggle-blur');
+        const timezoneSelect = document.getElementById('timezone');
+        const themeButtons = document.querySelectorAll('.theme-btn');
+        
+        // State variables
+        let is24HourFormat = true;
+        let showSeconds = true;
+        let pulseEffect = false;
+        let glassEffect = true;
+        let selectedTimezone = 'local';
+        
+        // Days and months arrays
+        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        
+        // Initialize clock
+        function initClock() {
+            updateClock();
+            setInterval(updateClock, 1000);
+            
+            // Set up event listeners
+            format24Btn.addEventListener('click', () => setTimeFormat(true));
+            format12Btn.addEventListener('click', () => setTimeFormat(false));
+            toggleSecondsBtn.addEventListener('click', toggleSeconds);
+            togglePulseBtn.addEventListener('click', togglePulse);
+            toggleBlurBtn.addEventListener('click', toggleBlur);
+            timezoneSelect.addEventListener('change', (e) => {
+                selectedTimezone = e.target.value;
+            });
+            
+            // Set up theme buttons
+            themeButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const theme = btn.getAttribute('data-theme');
+                    setTheme(theme);
+                    
+                    // Update active state
+                    themeButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                });
+            });
+        }
+        
+        // Update clock display
+        function updateClock() {
+            const now = new Date();
+            let displayDate = now;
+            
+            // Adjust for timezone if needed
+            if (selectedTimezone !== 'local') {
+                if (selectedTimezone === 'UTC') {
+                    displayDate = new Date(now.getTime() + (now.getTimezoneOffset() * 60000));
+                } else {
+                    // For other timezones, we would use the Intl API in a real implementation
+                    // This is a simplified version for demo purposes
+                    const offset = getTimezoneOffset(selectedTimezone);
+                    displayDate = new Date(now.getTime() + offset);
+                }
+            }
+            
+            // Update time
+            let hours = displayDate.getHours();
+            let minutes = displayDate.getMinutes();
+            let seconds = displayDate.getSeconds();
+            
+            // Format time based on selected format
+            let timeString;
+            if (is24HourFormat) {
+                timeString = `${padZero(hours)}:${padZero(minutes)}${showSeconds ? ':' + padZero(seconds) : ''}`;
+            } else {
+                const ampm = hours >= 12 ? 'PM' : 'AM';
+                hours = hours % 12 || 12;
+                timeString = `${padZero(hours)}:${padZero(minutes)}${showSeconds ? ':' + padZero(seconds) : ''} ${ampm}`;
+            }
+            
+            timeElement.textContent = timeString;
+            
+            // Update date
+            const dateString = `${months[displayDate.getMonth()]} ${displayDate.getDate()}, ${displayDate.getFullYear()}`;
+            dateElement.textContent = dateString;
+            
+            // Update day
+            dayElement.textContent = days[displayDate.getDay()];
+            
+            // Update seconds display
+            secondsElement.textContent = `Seconds: ${padZero(seconds)}`;
+        }
+        
+        // Helper function to pad numbers with leading zeros
+        function padZero(num) {
+            return num.toString().padStart(2, '0');
+        }
+        
+        // Set time format (12-hour or 24-hour)
+        function setTimeFormat(is24Hour) {
+            is24HourFormat = is24Hour;
+            
+            // Update button states
+            if (is24Hour) {
+                format24Btn.classList.add('active');
+                format12Btn.classList.remove('active');
+            } else {
+                format24Btn.classList.remove('active');
+                format12Btn.classList.add('active');
+            }
+        }
+        
+        // Toggle seconds display
+        function toggleSeconds() {
+            showSeconds = !showSeconds;
+            toggleSecondsBtn.classList.toggle('active', showSeconds);
+            secondsElement.style.display = showSeconds ? 'block' : 'none';
+        }
+        
+        // Toggle pulse effect
+        function togglePulse() {
+            pulseEffect = !pulseEffect;
+            togglePulseBtn.classList.toggle('active', pulseEffect);
+            timeElement.classList.toggle('pulse', pulseEffect);
+        }
+        
+        // Toggle glass effect
+        function toggleBlur() {
+            glassEffect = !glassEffect;
+            toggleBlurBtn.classList.toggle('active', glassEffect);
+            
+            const clockContainer = document.querySelector('.clock-container');
+            if (glassEffect) {
+                clockContainer.style.backdropFilter = 'blur(10px)';
+                clockContainer.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+            } else {
+                clockContainer.style.backdropFilter = 'none';
+                clockContainer.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+            }
+        }
+        
+        // Set theme
+        function setTheme(theme) {
+            const root = document.documentElement;
+            
+            switch(theme) {
+                case 'blue':
+                    root.style.setProperty('--primary', '#2c3e50');
+                    root.style.setProperty('--secondary', '#3498db');
+                    document.body.style.background = 'linear-gradient(135deg, #1a2a3a, #2c3e50)';
+                    break;
+                case 'green':
+                    root.style.setProperty('--primary', '#27ae60');
+                    root.style.setProperty('--secondary', '#2ecc71');
+                    document.body.style.background = 'linear-gradient(135deg, #1e7b4c, #27ae60)';
+                    break;
+                case 'purple':
+                    root.style.setProperty('--primary', '#8e44ad');
+                    root.style.setProperty('--secondary', '#9b59b6');
+                    document.body.style.background = 'linear-gradient(135deg, #6c3483, #8e44ad)';
+                    break;
+                case 'red':
+                    root.style.setProperty('--primary', '#c0392b');
+                    root.style.setProperty('--secondary', '#e74c3c');
+                    document.body.style.background = 'linear-gradient(135deg, #922b21, #c0392b)';
+                    break;
+                case 'dark':
+                    root.style.setProperty('--primary', '#2c3e50');
+                    root.style.setProperty('--secondary', '#34495e');
+                    document.body.style.background = 'linear-gradient(135deg, #1a252f, #2c3e50)';
+                    break;
+            }
+        }
+        
+        // Helper function to get timezone offset (simplified for demo)
+        function getTimezoneOffset(timezone) {
+            // In a real implementation, you would use the Intl API
+            // This is a simplified version for demo purposes
+            const offsets = {
+                'America/New_York': -4 * 60 * 60000, // EDT (UTC-4)
+                'Europe/London': 1 * 60 * 60000,     // BST (UTC+1)
+                'Asia/Tokyo': 9 * 60 * 60000,        // JST (UTC+9)
+                'Australia/Sydney': 10 * 60 * 60000  // AEST (UTC+10)
+            };
+            
+            return offsets[timezone] || 0;
+        }
+        
+        // Initialize the clock when the page loads
+        window.addEventListener('DOMContentLoaded', initClock);
+    </script>
+</body>
+</html>
